@@ -1,0 +1,481 @@
+/* The Mentalist fan guide
+   Palette: blue-and-white porcelain (Jane's teacup) with a gold rim. */
+
+:root {
+  --porcelain: #f4f6fa;   /* page */
+  --glaze: #e6ecf7;       /* pale blue fills */
+  --cobalt: #23408e;      /* headings, primary actions */
+  --ink: #18203a;         /* body text */
+  --muted: #5a6382;       /* secondary text */
+  --line: #d3dbea;        /* rules and borders */
+  --gold: #b0872c;        /* rim gold: ratings, best score */
+  --wrong: #9b3838;       /* wrong answer only */
+
+  --serif: "Bodoni Moda", "Didot", "Bodoni 72", "GFS Didot", Georgia, serif;
+  --sans: "DM Sans", "Segoe UI", system-ui, sans-serif;
+
+  --measure: 68ch;
+  --page: 1080px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+
+body {
+  margin: 0;
+  background: var(--porcelain);
+  color: var(--ink);
+  font: 400 17px/1.55 var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: var(--cobalt); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 3px; border-radius: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+.skip {
+  position: absolute; left: 16px; top: -48px; z-index: 10;
+  background: var(--cobalt); color: #fff; padding: 8px 14px; border-radius: 4px;
+}
+.skip:focus { top: 12px; }
+
+/* ---------- Hero: the show's yellow-wall artwork behind the tagline ---------- */
+
+.hero {
+  --wall: #f1dc0a;            /* the yellow of the brick wall in the artwork */
+  position: relative;
+  overflow: hidden;
+  background: var(--wall);
+  color: #141414;
+}
+
+/* The artwork already carries the show's title, so the h1 is for screen readers. */
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  background: var(--wall) url("images/hero.webp") center right / cover no-repeat;
+}
+
+.hero-inner {
+  position: relative;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: 0 24px 48px;
+  min-height: clamp(460px, 52vw, 640px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.premise {
+  margin: 0;
+  max-width: 30ch;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 24px;
+  line-height: 1.35;
+}
+
+.facts { margin: 16px 0 0; max-width: 46ch; color: #262626; }
+.source { margin: 6px 0 0; font-size: 14px; color: #4a4a3a; }
+
+/* ---------- Section tabs ---------- */
+
+.tabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 16px;
+  background: rgba(244, 246, 250, 0.94);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(6px);
+}
+.tabs a {
+  padding: 6px 16px;
+  border-radius: 999px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.tabs a:hover { background: var(--glaze); }
+
+/* ---------- Sections ---------- */
+
+main { max-width: var(--page); margin: 0 auto; padding: 0 24px; }
+
+.section { padding: 72px 0 24px; }
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px 40px;
+  margin-bottom: 28px;
+}
+
+h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 48px;
+  line-height: 1;
+  color: var(--cobalt);
+}
+
+.lede { margin: 0; max-width: 52ch; color: var(--muted); }
+
+/* Watched progress */
+.progress { min-width: 260px; }
+.progress p { margin: 0 0 8px; font-size: 15px; color: var(--muted); }
+.meter { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; width: 0; background: var(--cobalt); transition: width 0.3s ease; }
+
+/* ---------- Season picker with rating bars ---------- */
+
+.seasons {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.season {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 12px 12px 10px;
+  background: transparent;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.season:hover { border-color: var(--cobalt); }
+.season[aria-pressed="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+
+.season-name { font-family: var(--serif); font-size: 21px; line-height: 1; }
+.season-meta { font-size: 13px; color: var(--muted); }
+.season[aria-pressed="true"] .season-meta { color: #d5def3; }
+
+.season-bar { width: 100%; height: 3px; background: var(--line); border-radius: 2px; }
+.season-bar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+.season[aria-pressed="true"] .season-bar { background: rgba(255, 255, 255, 0.25); }
+
+/* ---------- Filters ---------- */
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+  margin-bottom: 8px;
+}
+
+.search { flex: 1 1 280px; }
+.search input, .sort select {
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+.search input:focus, .sort select:focus { border-color: var(--cobalt); outline: none; box-shadow: 0 0 0 3px var(--glaze); }
+
+.sort { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 15px; }
+.sort select { width: auto; padding: 8px 12px; }
+
+.check { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: 15px; }
+.check input { width: 18px; height: 18px; accent-color: var(--cobalt); margin: 0; }
+
+/* ---------- Episode list ---------- */
+
+.episode-list { list-style: none; margin: 0; padding: 0; }
+
+.ep {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  gap: 4px 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.ep-code {
+  padding-top: 4px;
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--muted);
+  font-variant-numeric: lining-nums;
+}
+
+.ep-title {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 26px;
+  line-height: 1.15;
+}
+
+.ep-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+  margin: 6px 0 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.rating { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font-weight: 500; }
+.rating-bar { width: 56px; height: 3px; background: var(--line); border-radius: 2px; }
+.rating-bar i { display: block; height: 100%; background: var(--gold); border-radius: 2px; }
+
+.ep details { margin-top: 8px; max-width: var(--measure); }
+.ep summary {
+  display: inline-block;
+  cursor: pointer;
+  color: var(--cobalt);
+  font-size: 15px;
+  font-weight: 500;
+  list-style: none;
+}
+.ep summary::-webkit-details-marker { display: none; }
+.ep summary::before { content: "+ "; }
+.ep details[open] summary::before { content: "\2212  "; }
+.ep details p { margin: 8px 0 6px; }
+.ep details a { font-size: 15px; }
+
+.ep-side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 4px;
+}
+.ep-watch { color: var(--muted); }
+.ep.is-watched .ep-title { color: var(--muted); }
+
+/* Your own 1–5 star rating */
+.your-rating { display: flex; align-items: center; gap: 8px; }
+.your-rating-label { font-size: 13px; color: var(--muted); }
+.stars { display: inline-flex; }
+.star {
+  padding: 2px;
+  border: 0;
+  background: none;
+  line-height: 0;
+  cursor: pointer;
+  border-radius: 3px;
+}
+.star svg { width: 20px; height: 20px; fill: none; stroke: #aeb9d1; stroke-width: 1.4; stroke-linejoin: round; }
+.star.is-on svg { fill: var(--gold); stroke: var(--gold); }
+/* Hover preview: light up to the star under the pointer */
+.stars:hover .star svg { fill: #e6d3a1; stroke: var(--gold); }
+.stars .star:hover ~ .star svg { fill: none; stroke: #aeb9d1; }
+
+.empty, .notice p { color: var(--muted); }
+.notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; padding: 16px 0; }
+.notice p { margin: 0; max-width: var(--measure); }
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  padding: 10px 20px;
+  border: 1px solid var(--cobalt);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--cobalt);
+  font: 500 16px/1.2 var(--sans);
+  cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: var(--glaze); }
+.btn-primary { background: var(--cobalt); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: #1a3274; }
+.btn:disabled { opacity: 0.4; cursor: default; }
+
+/* ---------- Game ---------- */
+
+.game {
+  position: relative;
+  padding: 36px 40px 32px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 6px var(--porcelain), inset 0 0 0 7px var(--gold);
+}
+
+.levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.level {
+  padding: 8px 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: 500 15px/1.2 var(--sans);
+  cursor: pointer;
+}
+.level:hover { border-color: var(--cobalt); }
+.level[aria-pressed="true"] { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.level-note { margin: 0 0 0 12px; font-size: 15px; color: var(--muted); }
+
+.hint { margin: -12px 0 24px; font-size: 15px; color: var(--muted); }
+.hint strong { color: var(--gold); font-weight: 600; }
+
+.game-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+  margin-bottom: 20px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.game-status p { margin: 0; }
+.game-status strong { color: var(--ink); font-weight: 600; }
+#game-best strong { color: var(--gold); }
+
+.clue {
+  margin: 0 0 28px;
+  max-width: 60ch;
+  font-family: var(--serif);
+  font-size: 26px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+.clue .masked {
+  display: inline-block;
+  min-width: 4em;
+  border-bottom: 2px solid var(--gold);
+  color: transparent;
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.options.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.option {
+  padding: 14px 18px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--porcelain);
+  color: var(--ink);
+  font: 500 18px/1.3 var(--serif);
+  text-align: left;
+  cursor: pointer;
+}
+.option:hover:not(:disabled) { border-color: var(--cobalt); background: var(--glaze); }
+.option:disabled { cursor: default; }
+.option.is-right { background: var(--cobalt); border-color: var(--cobalt); color: #fff; }
+.option.is-wrong { border-color: var(--wrong); color: var(--wrong); background: #fff; text-decoration: line-through; }
+.option.is-faded { opacity: 0.5; }
+
+.verdict { min-height: 1.55em; margin: 0 0 20px; max-width: var(--measure); }
+.verdict.good { color: var(--cobalt); }
+.verdict.bad { color: var(--wrong); }
+
+.game-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+
+/* ---------- Cast ---------- */
+
+.cast-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 40px;
+}
+.cast-list li { padding: 18px 0; border-top: 1px solid var(--line); }
+.cast-character {
+  display: block;
+  font-family: var(--serif);
+  font-size: 24px;
+  line-height: 1.2;
+  text-decoration: none;
+  color: var(--ink);
+}
+.cast-character:hover { color: var(--cobalt); text-decoration: underline; }
+.cast-actor { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
+
+/* ---------- Footer ---------- */
+
+.footer {
+  max-width: var(--page);
+  margin: 72px auto 0;
+  padding: 24px 24px 48px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--muted);
+}
+.footer p { margin: 0; max-width: var(--measure); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .meter i { transition: none; }
+}
+
+/* ---------- Smaller screens ---------- */
+
+/* Narrower than the artwork can share: show the whole picture, tagline below it. */
+@media (max-width: 1199px) {
+  .hero-photo { position: static; aspect-ratio: 952 / 536; background-position: center; }
+  .hero-inner { min-height: 0; padding: 16px 24px 40px; }
+}
+
+@media (max-width: 860px) {
+  .seasons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cast-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .hero-inner { padding: 12px 20px 32px; }
+  .premise { font-size: 20px; }
+  main { padding: 0 20px; }
+  .section { padding-top: 56px; }
+  h2 { font-size: 40px; }
+  .seasons {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 20px;
+    margin: 0 -20px 20px;
+    padding: 0 20px 6px;
+  }
+  .season { flex: 0 0 128px; scroll-snap-align: start; }
+  .ep { grid-template-columns: 48px minmax(0, 1fr); }
+  .ep-side { grid-column: 2; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
+  .level-note { flex-basis: 100%; margin: 4px 0 0; }
+  .ep-title { font-size: 22px; }
+  .game { padding: 24px 20px; }
+  .clue { font-size: 21px; }
+  .options, .options.three { grid-template-columns: 1fr; }
+  .cast-list { grid-template-columns: 1fr; }
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Mentalist fan guide</title>
+  <meta name="description" content="A fan guide to The Mentalist: every episode from the TVmaze API, a watched-episode tracker and a guessing game.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=DM+Sans:opsz,wght@9..40,400..700&display=swap">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#episodes">Skip to the episodes</a>
+
+  <header class="hero">
+    <div class="hero-photo" role="img"
+         aria-label="Promotional artwork: Patrick Jane in a dark suit against a yellow brick wall, next to the show's title"></div>
+    <div class="hero-inner">
+      <h1 class="sr-only">The Mentalist</h1>
+      <p class="premise">A former stage psychic helps the California Bureau of Investigation solve murders by reading people.</p>
+      <p class="facts" id="facts">Opening the case files from TVmaze…</p>
+      <p class="source" id="source"></p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="Sections">
+    <a href="#episodes">Episodes</a>
+    <a href="#game">Game</a>
+    <a href="#cast">Cast</a>
+  </nav>
+
+  <main>
+    <section id="episodes" class="section" aria-labelledby="episodes-h">
+      <div class="section-head">
+        <h2 id="episodes-h">Episodes</h2>
+        <div class="progress" id="progress" hidden>
+          <p id="progress-text"></p>
+          <div class="meter" aria-hidden="true"><i id="progress-bar"></i></div>
+        </div>
+      </div>
+
+      <div class="seasons" id="seasons" role="group" aria-label="Choose a season"></div>
+
+      <div class="tools" id="tools" hidden>
+        <label class="search">
+          <span class="sr-only">Search episodes</span>
+          <input id="search" type="search" placeholder="Search titles and summaries" autocomplete="off">
+        </label>
+        <label class="check">
+          <input id="hide-watched" type="checkbox">
+          <span>Hide watched</span>
+        </label>
+        <label class="sort">
+          <span>Sort by</span>
+          <select id="sort">
+            <option value="airdate">Air date</option>
+            <option value="rating">TVmaze rating</option>
+            <option value="mine">Your rating</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="notice" id="notice" role="status" hidden>
+        <p id="notice-text"></p>
+        <button class="btn" id="retry" type="button" hidden>Try again</button>
+      </div>
+
+      <ol class="episode-list" id="episode-list"></ol>
+      <p class="empty" id="ep-empty" hidden></p>
+    </section>
+
+    <section id="game" class="section" aria-labelledby="game-h">
+      <div class="section-head">
+        <h2 id="game-h">Read the case</h2>
+        <p class="lede">Jane reads people. Can you read a plot? Each case shows an episode summary with its title hidden. Pick the episode it belongs to.</p>
+      </div>
+
+      <div class="game" id="game-box" hidden>
+        <div class="levels" role="group" aria-label="Difficulty">
+          <button class="level" type="button" data-level="easy" aria-pressed="false">Easy</button>
+          <button class="level" type="button" data-level="medium" aria-pressed="true">Medium</button>
+          <button class="level" type="button" data-level="hard" aria-pressed="false">Hard</button>
+          <p class="level-note" id="level-note"></p>
+        </div>
+        <div class="game-status">
+          <p id="game-round"></p>
+          <p id="game-score"></p>
+          <p id="game-best"></p>
+        </div>
+        <blockquote class="clue" id="clue"></blockquote>
+        <p class="hint" id="hint" hidden></p>
+        <div class="options" id="options"></div>
+        <p class="verdict" id="verdict" role="status" aria-live="polite"></p>
+        <div class="game-actions">
+          <button class="btn btn-primary" id="next" type="button" disabled>Next case</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cast" class="section" aria-labelledby="cast-h">
+      <div class="section-head">
+        <h2 id="cast-h">The team</h2>
+      </div>
+      <ul class="cast-list" id="cast-list"></ul>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Episode data, ratings and summaries come from the <a href="https://www.tvmaze.com/api">TVmaze API</a> and are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>. Header image: promotional artwork for <cite>The Mentalist</cite>, © CBS / Warner Bros. Television. A fan project for a university course, not affiliated with CBS or Warner Bros.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
