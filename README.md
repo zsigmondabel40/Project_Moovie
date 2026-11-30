@@ -151,6 +151,7 @@ config.js    the Supabase project address and publishable key
 supabase/    schema.sql: tables, Row Level Security rules, fan_ratings()
 images/      header picture (official promotional artwork, see below)
 docs/        screenshot for this README
+AUDIT.md     publication audit
 ```
 
 ## Learning
@@ -192,8 +193,8 @@ the most fun part.
 **Assistance**
 
 - Built with help from Claude (Anthropic), an AI assistant, which wrote most
-  of the HTML, CSS and JavaScript from my brief and tested it in a headless
-  browser.
+  of the HTML, CSS and JavaScript from my brief, tested it in a headless
+  browser, and helped write this README and the [audit](AUDIT.md).
 - Data: [TVmaze API](https://www.tvmaze.com/api), licensed CC BY-SA.
 - Header image: promotional artwork for *The Mentalist*, © CBS / Warner Bros.
   Television.

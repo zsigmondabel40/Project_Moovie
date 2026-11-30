@@ -80,8 +80,10 @@ Same prompt and checks after the fixes.
 
 - Confirmation and password-reset emails only reach the project's own team
   (C4, README Limitations).
-- Saving while signed in was checked through the database rules, not with a
-  real account.
+- Sign-up and the confirmation email were tested by the owner with a real
+  account on the live page. That each person sees only their own data was
+  checked through the database rules, not by trying to read another real
+  account.
 - Supabase settings live outside the repository, so a later change there is
   not visible in the code.
 - Finding no issues does not prove the project is safe.
