@@ -25,9 +25,15 @@
   </header>
 
   <nav class="tabs" aria-label="Sections">
-    <a href="#episodes">Episodes</a>
-    <a href="#game">Game</a>
-    <a href="#cast">Cast</a>
+    <div class="tab-links">
+      <a href="#episodes">Episodes</a>
+      <a href="#game">Game</a>
+      <a href="#cast">Cast</a>
+    </div>
+    <div class="account-bar">
+      <span class="account-who" id="account-who" hidden></span>
+      <button class="btn btn-small" id="account-button" type="button">Sign in</button>
+    </div>
   </nav>
 
   <main>
@@ -110,6 +116,36 @@
     <p>Episode data, ratings and summaries come from the <a href="https://www.tvmaze.com/api">TVmaze API</a> and are licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA</a>. Header image: promotional artwork for <cite>The Mentalist</cite>, © CBS / Warner Bros. Television. A fan project for a university course, not affiliated with CBS or Warner Bros.</p>
   </footer>
 
+  <dialog class="account" id="account" aria-labelledby="account-title">
+    <form method="dialog" class="account-close"><button class="icon-btn" aria-label="Close">&times;</button></form>
+    <h2 id="account-title">Sign in</h2>
+    <p class="account-note" id="account-note" hidden></p>
+    <form class="account-form" id="account-form" novalidate>
+      <label class="field" id="field-email">
+        <span>Email</span>
+        <input id="acc-email" type="email" autocomplete="email" inputmode="email">
+      </label>
+      <label class="field" id="field-password">
+        <span>Password <small>(at least 8 characters)</small></span>
+        <input id="acc-password" type="password" autocomplete="current-password">
+      </label>
+      <label class="field" id="field-password2">
+        <span>Repeat the password</span>
+        <input id="acc-password2" type="password" autocomplete="new-password">
+      </label>
+      <p class="account-error" id="account-error" role="alert"></p>
+      <button class="btn btn-primary" id="account-submit" type="submit">Sign in</button>
+    </form>
+    <p class="account-message" id="account-message" role="status" hidden></p>
+    <div class="account-links" id="account-links"></div>
+  </dialog>
+
+  <p class="toast" id="toast" role="status" aria-live="polite" hidden></p>
+
+  <!-- Accounts: Supabase settings, the Supabase library, then our account code -->
+  <script src="config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="account.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
