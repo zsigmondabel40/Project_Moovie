@@ -1,9 +1,13 @@
 # The Mentalist fan guide (Project_Moovie)
 
 A fan page for the TV series *The Mentalist*, built on the TVmaze API. It lists
-all 151 episodes with dates, ratings and summaries, lets you rate episodes and
-track which ones you have watched, and has a small game, **Read the case**,
-where you guess the episode from its summary, at three difficulty levels.
+all 151 episodes with dates, ratings and summaries, and has a small game,
+**Read the case**, where you guess the episode from its summary, at three
+difficulty levels. With a free account (email and password, confirmed by
+email) you can rate episodes, track what you have watched and keep your best
+scores on any device, and every episode shows the fans' average rating.
+
+**Live page:** https://zsigmondabel40.github.io/Project_Moovie/
 
 ![The fan guide](docs/screenshot.png)
 
@@ -18,8 +22,12 @@ I wanted a single page where a fan can:
 - see how ratings change across the seven seasons (the bar under each season)
 - search titles and summaries, sort by TVmaze rating or by your own rating,
   and hide episodes already seen
+- create an account with email and password (confirmed by an email link), so
+  ratings, watched episodes and best scores are saved to the account and
+  follow you to any device
 - give each episode your own rating from 1 to 5 stars, tick off watched
   episodes, and see your progress and average rating
+- see the **fans' rating** of each episode: the average of everyone's stars
 - play **Read the case**: 10 cases per round, each showing an episode summary
   with the title hidden. Three levels:
   - **Easy:** 3 options from different seasons, with the season and year as a hint
@@ -50,19 +58,39 @@ HTML.
 
 ## Data persistence
 
-Everything is stored in the browser's `localStorage`, on the user's own
-device. Nothing is sent anywhere.
+Data is kept in two places.
 
-| Key | What | Why |
+**1. Supabase (accounts and what you save).** [Supabase](https://supabase.com)
+provides the accounts and a Postgres database. Accounts live in Supabase Auth:
+it hashes the passwords and sends the confirmation and password-reset emails
+(through Brevo). The page never stores a password itself.
+
+What a signed-in person saves goes into three tables, created by
+[`supabase/schema.sql`](supabase/schema.sql):
+
+| Table | One row per | Holds |
 | --- | --- | --- |
-| `moovie:show-cache` | A trimmed copy of the TVmaze answer (only the fields the page uses) and the time it was saved | Reloading the page within a day uses this copy instead of calling the API again. If TVmaze is unreachable, the last saved copy is shown instead of an error. |
-| `moovie:watched` | The IDs of episodes ticked as watched | Progress stays after closing the browser. |
-| `moovie:ratings` | Your star rating (1 to 5) for each episode you rated | Your ratings stay, and you can sort by them. |
-| `moovie:best-scores` | The best score in Read the case, one per level | Gives each level its own score to beat. |
+| `episode_ratings` | person and episode | the 1 to 5 stars you gave |
+| `watched_episodes` | person and episode | that you watched it, and when |
+| `game_scores` | person and level | your best score in Read the case |
 
-`localStorage` was chosen because the data is small, belongs to one person and
-needs no login. The limitation is that it lives in one browser on one device:
-progress does not follow you to your phone. Clearing browser data resets it.
+**Row Level Security** is switched on for all three: a signed-in person can
+read and change only rows with their own user id, and visitors who are not
+signed in cannot read them at all. That is why the page can contain the
+Supabase *publishable* key (in `config.js`): it is public by design and only
+allows what these rules allow.
+
+The fans' rating comes from a database function, `fan_ratings()`, which
+returns only the average and the number of votes per episode, never who gave
+which rating.
+
+If you used an earlier version that kept progress in this browser, it is
+moved into your account the first time you sign in.
+
+**2. The browser's `localStorage` (a cache of the TVmaze data).**
+`moovie:show-cache` holds a trimmed copy of the TVmaze answer and when it was
+saved. Reloading within a day uses it instead of calling the API again, and if
+TVmaze is unreachable the last copy is shown instead of an error.
 
 ## User interaction
 
@@ -75,21 +103,40 @@ progress does not follow you to your phone. Clearing browser data resets it.
   title you think is right, then "Next case". After 10 cases you see your
   score and can play again. Changing the level starts a new round.
 - **The team:** each character name links to its TVmaze page.
+- **Account:** **Sign in** at the right of the section bar. **Create an
+  account** with your email and a password of at least 8 characters, then open
+  the confirmation link we email you (check spam). **Forgot your password?**
+  sends a link to choose a new one. Browsing and playing work without an
+  account; rating, ticking "Watched" and keeping best scores need one.
 
 The page works with a keyboard and on phones.
 
 ## Setup
 
-No installation, no dependencies, no build step.
+**To use it:** open the live page. Nothing to install.
 
-1. Download or clone this repository.
-2. Open `index.html` in a browser (double-click it).
+**To run this repository's page on your computer:** download or clone it and
+double-click `index.html` (or run `python -m http.server` in the folder and
+open http://localhost:8000). It uses the same Supabase project as the live
+page. Email links always lead back to the live page.
 
-An internet connection is needed the first time, to fetch the data from
-TVmaze. The fonts (Bodoni Moda and DM Sans) load from Google Fonts. Without
-internet the page falls back to system fonts.
+**To connect your own Supabase project** (all free):
 
-There is no configuration and no API key.
+1. Create a project at supabase.com.
+2. In **SQL Editor**, paste [`supabase/schema.sql`](supabase/schema.sql) and
+   press **Run**. It creates the tables, the security rules and the
+   `fan_ratings()` function.
+3. In **Authentication → URL Configuration**, set the Site URL (and a
+   Redirect URL) to the address where the page is published.
+4. For confirmation emails to reach anyone, connect an email service under
+   **Authentication → Emails → SMTP Settings**. This project uses Brevo
+   (`smtp-relay.brevo.com`, port 587, your Brevo login, and a Brevo SMTP key).
+   Without it, Supabase only emails the project's own team, twice an hour.
+5. Copy the **Project URL** and **publishable key** from **Settings → API
+   Keys** into `config.js`. Never put the secret key in the page.
+
+An internet connection is needed for the TVmaze data, the accounts and the
+fonts (Google Fonts; without them the page uses system fonts).
 
 Files:
 
@@ -97,6 +144,9 @@ Files:
 index.html   page structure
 style.css    design (porcelain blue and gold, Bodoni Moda + DM Sans)
 app.js       API call, cache, episode list, ratings, watched tracking, game
+account.js   sign up / sign in / password reset, saving to Supabase
+config.js    the Supabase project address and publishable key
+supabase/    schema.sql: tables, Row Level Security rules, fan_ratings()
 images/      header picture (official promotional artwork, see below)
 docs/        screenshot for this README
 ```
@@ -117,9 +167,12 @@ docs/        screenshot for this README
 
 **Limitations**
 
-- Ratings, progress and best scores are stored per browser. They do not sync
-  between devices, and other visitors cannot see your ratings. Sharing ratings
-  between people would need a server and a database.
+- Supabase may pause a free project after a week without activity. The
+  episodes still work, but sign-in and saving fail until the project is
+  restored from the Supabase dashboard.
+- Confirmation emails are sent through Brevo's free plan without a domain of
+  my own, so they can land in the spam folder.
+- Without an account, best game scores last only until the page is closed.
 - The game picks options at random, so in easy mode some answers can be
   guessed from the season alone. Many titles contain "Red", which makes hard
   mode genuinely hard.
@@ -139,6 +192,9 @@ docs/        screenshot for this README
   Television.
 - Fonts: [Bodoni Moda](https://fonts.google.com/specimen/Bodoni+Moda) and
   [DM Sans](https://fonts.google.com/specimen/DM+Sans) from Google Fonts.
+- Accounts and database: [Supabase](https://supabase.com), with
+  [supabase-js](https://github.com/supabase/supabase-js) v2 (MIT licence)
+  loaded from jsDelivr. Emails sent through [Brevo](https://www.brevo.com).
 - No other external code or libraries.
 
 *The Mentalist* is a CBS / Warner Bros. series. This is a fan project for a
