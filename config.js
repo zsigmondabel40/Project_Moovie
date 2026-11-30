@@ -7,6 +7,6 @@
 // Find them in Supabase > Settings > API Keys.
 
 window.MOOVIE_CONFIG = {
-  supabaseUrl: 'PASTE_PROJECT_URL_HERE',
-  supabasePublishableKey: 'PASTE_PUBLISHABLE_KEY_HERE',
+  supabaseUrl: 'https://vwpdbmkhahnijuumghpa.supabase.co',
+  supabasePublishableKey: 'sb_publishable_eqLfgSsq6hCsgTLa7mpmow_zG1l5EKt',
 };
