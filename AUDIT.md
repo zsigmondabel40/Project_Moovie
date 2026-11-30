@@ -55,7 +55,7 @@ Secret values and personal details are not reproduced here.
 | C1 | This file, added through a pull request. |
 | C2 | `supabase/schema.sql` was run in the Supabase SQL Editor ("Success. No rows returned"). |
 | C3 | Site URL set to the live page and `https://zsigmondabel40.github.io/Project_Moovie/**` added as the only redirect URL, matching the address the page sends to Supabase. |
-| C4 | The owner decided not to use a separate email service. Instead the owner switched off **Confirm email** in Supabase, so new accounts work straight away for everyone, and the README (Setup, Limitations, Learning) was changed to match. Trade-off: addresses are not verified and password-reset emails only reach the project team. |
+| C4 | The owner decided to use only Supabase's built-in email service, with **Confirm email** switched on, and no separate email service. The README (Setup, Limitations, Learning) describes this. Trade-off: confirmation and password-reset emails only reach the project's own team, so other people cannot finish signing up. |
 | R1 | Kept: it still shows the page as it looks; the only difference is the **Sign in** button added to the tab bar later. A sharper replacement could not be captured in this environment. |
 | R2 | Kept on purpose and explained: the project URL and the *publishable* key are public by design (they are visible in every visitor's browser anyway), and the published page needs them to work. What they can do is limited by the Row Level Security rules in `supabase/schema.sql`. This is stated in `config.js`, in the README (Data persistence, Setup) and here. Someone running their own copy replaces both values with their own project's (README, Setup step 5). |
 
@@ -72,13 +72,14 @@ Same prompt and checks after the fixes.
   has one policy for signed-in users that only matches their own rows, and
   the `anon` role has no table privileges.
 - Supabase settings: Site URL and redirect URL point to the live page;
-  Confirm email is off and the README describes that (C4).
+  Confirm email is on (`mailer_autoconfirm: false` in the public auth
+  settings) and only the built-in email service is used (C4).
 - README contains all seven sections.
 
 ## Remaining limitations
 
-- Email addresses are not verified, and password reset only works for the
-  project's own team (C4, README Limitations).
+- Confirmation and password-reset emails only reach the project's own team
+  (C4, README Limitations).
 - Saving while signed in was checked through the database rules, not with a
   real account.
 - Supabase settings live outside the repository, so a later change there is
