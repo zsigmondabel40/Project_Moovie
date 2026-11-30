@@ -20,6 +20,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Anything marked hidden stays hidden, whatever display a class gives it. */
+[hidden] { display: none !important; }
+
 html { scroll-behavior: smooth; scroll-padding-top: 64px; }
 
 body {
@@ -108,6 +111,27 @@ a:hover { text-decoration-thickness: 2px; }
   text-decoration: none;
 }
 .tabs a:hover { background: var(--glaze); }
+.tab-links { display: flex; justify-content: center; gap: 8px; }
+
+/* Signed-in email and the Sign in / Sign out button, at the right of the tabs */
+.account-bar {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.account-who {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--muted);
+}
+.btn-small { padding: 6px 16px; font-size: 15px; }
 
 /* ---------- Sections ---------- */
 
@@ -424,6 +448,74 @@ h2 {
 .cast-character:hover { color: var(--cobalt); text-decoration: underline; }
 .cast-actor { margin: 4px 0 0; font-size: 15px; color: var(--muted); }
 
+/* ---------- Account dialog ---------- */
+
+dialog.account {
+  width: min(440px, calc(100vw - 32px));
+  padding: 32px 32px 28px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 6px var(--porcelain), inset 0 0 0 7px var(--gold), 0 24px 60px rgba(24, 32, 58, 0.3);
+}
+dialog.account::backdrop { background: rgba(24, 32, 58, 0.55); }
+.account-close { position: absolute; top: 14px; right: 14px; margin: 0; }
+.icon-btn {
+  width: 36px; height: 36px;
+  border: 0; border-radius: 50%;
+  background: var(--glaze);
+  color: var(--ink);
+  font-size: 22px; line-height: 1;
+  cursor: pointer;
+}
+dialog.account h2 { margin: 0 40px 8px 0; font-size: 34px; }
+.account-note { margin: 0 0 16px; color: var(--muted); }
+.account-form { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-weight: 500; font-size: 15px; }
+.field small { font-weight: 400; color: var(--muted); }
+.field input {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  font-weight: 400;
+}
+.field input:focus { border-color: var(--cobalt); outline: none; box-shadow: 0 0 0 3px var(--glaze); }
+.account-error { min-height: 1.4em; margin: 0; color: var(--wrong); font-size: 15px; }
+.account-error:empty { min-height: 0; }
+.account-message { margin: 12px 0 0; line-height: 1.55; }
+.account-links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 18px; }
+.link-btn {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cobalt);
+  font: 500 15px var(--sans);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Community rating next to TVmaze's in each episode row */
+.fans { color: var(--muted); }
+.fans strong { color: var(--cobalt); font-weight: 600; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 20;
+  transform: translateX(-50%);
+  max-width: min(560px, calc(100vw - 32px));
+  margin: 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(24, 32, 58, 0.3);
+}
+
 /* ---------- Footer ---------- */
 
 .footer {
@@ -452,6 +544,14 @@ h2 {
 @media (max-width: 860px) {
   .seasons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .cast-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .tabs { flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  .account-bar { position: static; transform: none; }
+  .account-who { max-width: 140px; }
+  .tab-links { gap: 2px; }
+  .tabs a { padding: 6px 10px; }
 }
 
 @media (max-width: 560px) {

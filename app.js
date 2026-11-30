@@ -10,10 +10,9 @@ const API_URL =
 
 const KEYS = {
   cache: 'moovie:show-cache',
-  watched: 'moovie:watched',
-  ratings: 'moovie:ratings',
-  best: 'moovie:best-scores',
 };
+// Ratings, watched episodes and best scores are saved to your account
+// (see account.js and supabase/schema.sql), not in the browser.
 
 // The three game levels.
 const LEVELS = {
@@ -72,14 +71,14 @@ const state = {
   query: '',
   hideWatched: false,
   sort: 'airdate',
-  watched: new Set(store.get(KEYS.watched, [])),
-  ratings: store.get(KEYS.ratings, {}),   // episode id -> 1..5 stars
+  watched: new Set(),   // filled from your account after signing in
+  ratings: {},          // episode id -> 1..5 stars, from your account
 };
 
 const game = {
   round: 0,
   score: 0,
-  best: { easy: 0, medium: 0, hard: 0, ...store.get(KEYS.best, {}) },
+  best: { easy: 0, medium: 0, hard: 0 },   // from your account when signed in
   level: 'medium',
   used: new Set(),
   current: null,
@@ -285,6 +284,7 @@ function renderEpisodes() {
       rating.setAttribute('aria-label', `TVmaze rating ${ep.rating} out of 10`);
       meta.append(rating);
     }
+    meta.append(fanBadge(ep.id));
     main.append(meta);
 
     const details = el('details');
@@ -358,31 +358,76 @@ function renderStars(ep) {
 }
 
 function setRating(id, value) {
+  if (!Account.requireUser('Sign in to rate episodes. Your ratings are saved to your account.')) return;
+
   // Clicking your current rating again removes it.
-  if (myRating(id) === value) delete state.ratings[id];
-  else state.ratings[id] = value;
-  store.set(KEYS.ratings, state.ratings);
-
+  const before = { stars: myRating(id), watched: state.watched.has(id) };
+  const stars = before.stars === value ? null : value;
+  if (stars) state.ratings[id] = stars;
+  else delete state.ratings[id];
   // Rating an episode means you have seen it.
-  if (state.ratings[id] && !state.watched.has(id)) {
-    state.watched.add(id);
-    store.set(KEYS.watched, [...state.watched]);
-  }
+  const alsoWatched = Boolean(stars) && !before.watched;
+  if (alsoWatched) state.watched.add(id);
+  redrawEpisode(id, value);
 
+  (async () => {
+    try {
+      await Account.saveRating(id, stars);
+      if (alsoWatched) await Account.saveWatched(id, true);
+      await Account.refreshFans();
+      updateFanBadge(id);
+    } catch (error) {
+      // Put the screen back the way it was, and say so.
+      if (before.stars) state.ratings[id] = before.stars;
+      else delete state.ratings[id];
+      if (!before.watched) state.watched.delete(id);
+      redrawEpisode(id, value);
+      Account.toast('Your rating could not be saved. Check your connection and try again.');
+    }
+  })();
+}
+
+function redrawEpisode(id, focusValue) {
   renderSeasons();
   renderProgress();
   if (state.sort === 'mine' || state.hideWatched) {
     renderEpisodes();
-  } else {
-    // Redraw only this row, keeping keyboard focus on the same star.
-    const row = document.querySelector(`.ep[data-id="${id}"]`);
-    const ep = state.episodes.find((e) => e.id === id);
-    row.querySelector('.your-rating').replaceWith(renderStars(ep));
-    row.querySelector('input[data-id]').checked = state.watched.has(id);
-    row.classList.toggle('is-watched', state.watched.has(id));
-    const again = row.querySelector(`.star[data-value="${value}"]`);
-    if (again) again.focus();
+    return;
   }
+  // Redraw only this row, keeping keyboard focus on the same star.
+  const row = document.querySelector(`.ep[data-id="${id}"]`);
+  if (!row) return;
+  const ep = state.episodes.find((e) => e.id === id);
+  row.querySelector('.your-rating').replaceWith(renderStars(ep));
+  row.querySelector('input[data-id]').checked = state.watched.has(id);
+  row.classList.toggle('is-watched', state.watched.has(id));
+  const again = row.querySelector(`.star[data-value="${focusValue}"]`);
+  if (again && document.activeElement && document.activeElement.closest('.ep') === row) again.focus();
+}
+
+/* ---------- Community ratings from everyone with an account ---------- */
+
+function fanBadge(id) {
+  const badge = el('span', 'fans');
+  badge.dataset.fans = id;
+  fillFanBadge(badge, id);
+  return badge;
+}
+
+function fillFanBadge(badge, id) {
+  const fan = Account.fanRating(id);
+  badge.replaceChildren();
+  badge.hidden = !fan;
+  if (!fan) return;
+  badge.append('Fans ', el('strong', '', `${fan.average.toFixed(1)}/5`),
+    ` (${fan.votes} ${fan.votes === 1 ? 'vote' : 'votes'})`);
+  badge.setAttribute('aria-label',
+    `Fans rate it ${fan.average.toFixed(1)} out of 5 from ${fan.votes} ${fan.votes === 1 ? 'vote' : 'votes'}`);
+}
+
+function updateFanBadge(id) {
+  const badge = document.querySelector(`.fans[data-fans="${id}"]`);
+  if (badge) fillFanBadge(badge, id);
 }
 
 function renderProgress() {
@@ -393,23 +438,24 @@ function renderProgress() {
   const ratedText = rated.length
     ? ` You rated ${rated.length}, ${(rated.reduce((a, b) => a + b, 0) / rated.length).toFixed(1)} stars on average.`
     : '';
-  $('#progress-text').textContent = done
-    ? `You have watched ${done} of ${total} episodes.${ratedText}`
-    : `Rate episodes or tick them as you watch. All ${total} are waiting.`;
+  $('#progress-text').textContent = !Account.isSignedIn()
+    ? 'Sign in to rate episodes and keep track of what you have watched.'
+    : done
+      ? `You have watched ${done} of ${total} episodes.${ratedText}`
+      : `Rate episodes or tick them as you watch. All ${total} are waiting.`;
   $('#progress-bar').style.width = `${total ? (done / total) * 100 : 0}%`;
 }
 
 function toggleWatched(id, isWatched) {
   if (isWatched) state.watched.add(id);
   else state.watched.delete(id);
-  store.set(KEYS.watched, [...state.watched]);
-  renderSeasons();
-  renderProgress();
-  if (state.hideWatched) renderEpisodes();
-  else {
-    const row = document.querySelector(`input[data-id="${id}"]`);
-    if (row) row.closest('.ep').classList.toggle('is-watched', isWatched);
-  }
+  redrawEpisode(id);
+  Account.saveWatched(id, isWatched).catch(() => {
+    if (isWatched) state.watched.delete(id);
+    else state.watched.add(id);
+    redrawEpisode(id);
+    Account.toast('That change could not be saved. Check your connection and try again.');
+  });
 }
 
 /* ---------- Game: guess the episode from its summary ---------- */
@@ -502,7 +548,10 @@ function finishRound() {
   const isBest = game.score > game.best[game.level];
   if (isBest) {
     game.best[game.level] = game.score;
-    store.set(KEYS.best, game.best);
+    if (Account.isSignedIn()) {
+      Account.saveBest(game.level, game.score)
+        .catch(() => Account.toast('Your best score could not be saved. Check your connection.'));
+    }
   }
 
   const clue = $('#clue');
@@ -516,9 +565,10 @@ function finishRound() {
   const verdict = $('#verdict');
   verdict.className = 'verdict';
   const levelName = game.level[0].toUpperCase() + game.level.slice(1);
-  verdict.textContent = isBest
+  verdict.textContent = (isBest
     ? `That is your new best score on ${levelName}.`
-    : `Your best on ${levelName} is still ${game.best[game.level]}.`;
+    : `Your best on ${levelName} is still ${game.best[game.level]}.`) +
+    (Account.isSignedIn() ? '' : ' Sign in to keep your best scores.');
   $('#hint').hidden = true;
   $('#next').textContent = 'Play again';
   $('#next').disabled = false;
@@ -632,9 +682,12 @@ function bindEvents() {
   });
 
   $('#episode-list').addEventListener('change', (event) => {
-    if (event.target.matches('input[data-id]')) {
-      toggleWatched(Number(event.target.dataset.id), event.target.checked);
+    if (!event.target.matches('input[data-id]')) return;
+    if (!Account.requireUser('Sign in to keep track of the episodes you have watched.')) {
+      event.target.checked = !event.target.checked;   // undo the tick
+      return;
     }
+    toggleWatched(Number(event.target.dataset.id), event.target.checked);
   });
 
   $('#options').addEventListener('click', (event) => {
@@ -694,5 +747,21 @@ async function init(options) {
   }
 }
 
+/* ---------- Your account's data arrives (or you sign out) ---------- */
+
+function applyPersonalData(data) {
+  state.ratings = data ? { ...data.ratings } : {};
+  state.watched = new Set(data ? data.watched : []);
+  game.best = { easy: 0, medium: 0, hard: 0, ...(data ? data.best : {}) };
+  if (!state.episodes.length) return;   // the episodes are still loading
+  renderSeasons();
+  renderEpisodes();
+  renderProgress();
+  renderGameStatus();
+}
+
 bindEvents();
+Account.start(applyPersonalData).then(() => {
+  if (state.episodes.length) renderEpisodes();   // show community ratings
+});
 init();
