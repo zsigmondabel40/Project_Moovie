@@ -153,15 +153,16 @@ docs/        screenshot for this README
 
 ## Learning
 
-> **To do before submitting:** write this section yourself, in your own words.
-> It is graded on what *you* learned and can explain. Some points you could
-> cover:
->
-> - How one API call with `embed[]` replaced several calls.
-> - What CORS is and why it decides whether a plain HTML page can call an API
->   (compare with Project_Job, where two portals did not allow it).
-> - Why the page caches the response for a day, and what happens offline.
-> - A challenge you hit and how you approached it.
+Connecting to the TVmaze API showed me how a web page can load real data: one
+request brings the show, all its episodes and the cast at once, and the page
+saves it in the browser so it opens faster next time. I also connected
+Supabase for email sign-up and for saving ratings, watched episodes and game
+scores. The hardest part was the confirmation emails, because Supabase's own
+email service only sends to the project team and only a couple of times an
+hour, so I set up Brevo to send them instead. I hope the Supabase setup keeps
+working well, because I would like to use it in other projects too, and
+building the guessing game with three difficulty levels together with AI was
+the most fun part.
 
 ## Limitations and assistance
 
