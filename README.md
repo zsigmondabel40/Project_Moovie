@@ -3,8 +3,8 @@
 A fan page for the TV series *The Mentalist*, built on the TVmaze API. It lists
 all 151 episodes with dates, ratings and summaries, and has a small game,
 **Read the case**, where you guess the episode from its summary, at three
-difficulty levels. With a free account (email and password, confirmed by
-email) you can rate episodes, track what you have watched and keep your best
+difficulty levels. With a free account (email and password) you can rate
+episodes, track what you have watched and keep your best
 scores on any device, and every episode shows the fans' average rating.
 
 **Live page:** https://zsigmondabel40.github.io/Project_Moovie/
@@ -22,8 +22,7 @@ I wanted a single page where a fan can:
 - see how ratings change across the seven seasons (the bar under each season)
 - search titles and summaries, sort by TVmaze rating or by your own rating,
   and hide episodes already seen
-- create an account with email and password (confirmed by an email link), so
-  ratings, watched episodes and best scores are saved to the account and
+- create an account with email and password, so ratings, watched episodes and best scores are saved to the account and
   follow you to any device
 - give each episode your own rating from 1 to 5 stars, tick off watched
   episodes, and see your progress and average rating
@@ -62,8 +61,8 @@ Data is kept in two places.
 
 **1. Supabase (accounts and what you save).** [Supabase](https://supabase.com)
 provides the accounts and a Postgres database. Accounts live in Supabase Auth:
-it hashes the passwords and sends the confirmation and password-reset emails
-(through Brevo). The page never stores a password itself.
+it hashes the passwords and sends password-reset emails. The page never
+stores a password itself.
 
 What a signed-in person saves goes into three tables, created by
 [`supabase/schema.sql`](supabase/schema.sql):
@@ -104,9 +103,9 @@ TVmaze is unreachable the last copy is shown instead of an error.
   score and can play again. Changing the level starts a new round.
 - **The team:** each character name links to its TVmaze page.
 - **Account:** **Sign in** at the right of the section bar. **Create an
-  account** with your email and a password of at least 8 characters, then open
-  the confirmation link we email you (check spam). **Forgot your password?**
-  sends a link to choose a new one. Browsing and playing work without an
+  account** with your email and a password of at least 8 characters; you are
+  signed in straight away. **Forgot your password?** sends a link to choose a
+  new one (see Limitations). Browsing and playing work without an
   account; rating, ticking "Watched" and keeping best scores need one.
 
 The page works with a keyboard and on phones.
@@ -128,10 +127,12 @@ page. Email links always lead back to the live page.
    `fan_ratings()` function.
 3. In **Authentication → URL Configuration**, set the Site URL (and a
    Redirect URL) to the address where the page is published.
-4. For confirmation emails to reach anyone, connect an email service under
-   **Authentication → Emails → SMTP Settings**. This project uses Brevo
-   (`smtp-relay.brevo.com`, port 587, your Brevo login, and a Brevo SMTP key).
-   Without it, Supabase only emails the project's own team, twice an hour.
+4. Emails: Supabase's built-in sender only emails the project's own team,
+   about twice an hour. This project therefore switches off **Authentication →
+   Sign In / Providers → Confirm email**, so new accounts can sign in straight
+   away. To confirm every address instead, connect an email service (for
+   example Brevo) under **Authentication → Emails → SMTP Settings** and switch
+   Confirm email back on.
 5. Copy the **Project URL** and **publishable key** from **Settings → API
    Keys** into `config.js`. Never put the secret key in the page.
 
@@ -159,7 +160,8 @@ saves it in the browser so it opens faster next time. I also connected
 Supabase for email sign-up and for saving ratings, watched episodes and game
 scores. The hardest part was the confirmation emails, because Supabase's own
 email service only sends to the project team and only a couple of times an
-hour, so I set up Brevo to send them instead. I hope the Supabase setup keeps
+hour, so I switched email confirmation off to let anyone sign up straight
+away, and learned that a real site would need its own email service. I hope the Supabase setup keeps
 working well, because I would like to use it in other projects too, and
 building the guessing game with three difficulty levels together with AI was
 the most fun part.
@@ -171,8 +173,11 @@ the most fun part.
 - Supabase may pause a free project after a week without activity. The
   episodes still work, but sign-in and saving fail until the project is
   restored from the Supabase dashboard.
-- Confirmation emails are sent through Brevo's free plan without a domain of
-  my own, so they can land in the spam folder.
+- Email addresses are not confirmed, so someone could sign up with an address
+  that is not theirs. Only that person's own ratings and progress are affected.
+- Password-reset emails come from Supabase's built-in sender, which only
+  reaches the project's own team, so "Forgot your password?" does not work for
+  other users.
 - Without an account, best game scores last only until the page is closed.
 - The game picks options at random, so in easy mode some answers can be
   guessed from the season alone. Many titles contain "Red", which makes hard
@@ -195,7 +200,7 @@ the most fun part.
   [DM Sans](https://fonts.google.com/specimen/DM+Sans) from Google Fonts.
 - Accounts and database: [Supabase](https://supabase.com), with
   [supabase-js](https://github.com/supabase/supabase-js) v2 (MIT licence)
-  loaded from jsDelivr. Emails sent through [Brevo](https://www.brevo.com).
+  loaded from jsDelivr.
 - No other external code or libraries.
 
 *The Mentalist* is a CBS / Warner Bros. series. This is a fan project for a
